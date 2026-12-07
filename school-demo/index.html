@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1c87d9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>School Ticket Demo</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css?v=demo1" />
+  </head>
+  <body>
+    <div class="phone-shell">
+      <header class="top-hero">
+        <div class="nav-row">
+          <button class="back-btn" type="button" aria-label="Back">‹</button>
+          <h1>School Ticket Demo</h1>
+          <span class="nav-spacer" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <main class="ticket-wrap">
+        <section class="ticket-card" aria-label="Ticket Card">
+          <div class="qr-frame">
+            <div class="demo-qr" role="img" aria-label="Non-scannable demo placeholder">SCHOOL DEMO<br>NOT VALID<br>FOR TRAVEL</div>
+          </div>
+
+          <div class="tap-row">
+            <span class="divider" aria-hidden="true"></span>
+            <span class="tap-text">Sample only • Not valid for travel</span>
+            <span class="divider" aria-hidden="true"></span>
+          </div>
+
+          <h2>INTERSTATE</h2>
+          <p class="zone-number" id="zoneNumber">4</p>
+          <p class="zone-label">ZONE RIDE</p>
+          <p class="adult-count">1 Adult</p>
+
+          <div class="ticket-footer">
+            <div class="pulse-bar" id="pulseBar" aria-hidden="true">
+              <img id="demoBarImage" src="demo-bar.png" alt="" />
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <p class="expires">
+              Expires in <span id="countdown">60:00</span>
+            </p>
+
+            <a class="validator-link" href="settings.html">
+              Settings
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js?v=demo1"></script>
+  </body>
+</html>
