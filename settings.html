@@ -183,20 +183,33 @@
         flex-direction: column;
         align-items: center;
         gap: 12px;
-        padding-top: 8px;
+        padding-top: 12px;
         border-top: 1px solid #d8dce2;
       }
-      .bar-preview-wrap {
+      .bar-preview-card {
         width: 100%;
+        background: #ffffff;
+        border: 1px solid #dfe3e8;
+        border-radius: 10px;
+        padding: 14px 12px;
         display: flex;
         justify-content: center;
         align-items: center;
       }
+      .bar-preview-slot {
+        width: 100%;
+        height: 10.35px;
+        overflow: hidden;
+        display: block;
+      }
       .bar-preview {
         display: block;
         width: 100%;
-        height: auto;
-        max-width: 100%;
+        height: 100%;
+        min-width: 100%;
+        min-height: 100%;
+        object-fit: fill;
+        border-radius: 1px;
       }
       .bar-actions {
         width: 100%;
@@ -234,6 +247,27 @@
       }
       .secondary-btn.reset-btn {
         color: #c62828;
+      }
+      .trim-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #3b4047;
+        cursor: pointer;
+        user-select: none;
+      }
+      .trim-toggle input {
+        width: 16px;
+        height: 16px;
+        accent-color: #1c87d9;
+      }
+      .bar-hint {
+        margin: -4px 0 0;
+        font-size: 12px;
+        color: #6b7280;
+        text-align: center;
       }
       .bar-status {
         margin: 0;
@@ -338,20 +372,22 @@
 
       <div class="bar-section">
         <label for="barUpload">Color Bar Image</label>
-        <div class="bar-preview-wrap">
-          <img
-            id="barPreview"
-            class="bar-preview"
-            src="flashing-bar.png?v=20260521barwidthfix"
-            alt="Color bar preview"
-            onerror="if (!this.dataset.fallback && !this.src.startsWith('data:')) { this.dataset.fallback = '1'; this.src = 'assets/flashing-bar.png?v=20260521barwidthfix'; }"
-          />
+        <div class="bar-preview-card">
+          <div class="bar-preview-slot">
+            <img
+              id="barPreview"
+              class="bar-preview"
+              src="flashing-bar.png?v=20260521barwidthfix"
+              alt="Color bar preview"
+              onerror="if (!this.dataset.fallback && !this.src.startsWith('data:')) { this.dataset.fallback = '1'; this.src = 'assets/flashing-bar.png?v=20260521barwidthfix'; }"
+            />
+          </div>
         </div>
         <input
           type="file"
           id="barUpload"
           class="file-input-hidden"
-          accept="image/png,image/*"
+          accept="image/*,.heic,.heif"
         />
         <div class="bar-actions">
           <label class="secondary-btn" for="barUpload">Upload Image</label>
@@ -359,6 +395,11 @@
             Reset Default
           </button>
         </div>
+        <label class="trim-toggle">
+          <input type="checkbox" id="autoTrimToggle" checked />
+          Auto-trim white borders around bar
+        </label>
+        <p class="bar-hint">Supports PNG, JPEG, HEIC, WebP, GIF, and iPhone photos</p>
         <p class="bar-status" id="barStatus" aria-live="polite"></p>
       </div>
 
@@ -369,7 +410,9 @@
       const DEFAULT_ZONE = "4";
       const CUSTOM_BAR_STORAGE_KEY = "customColorBar";
       const DEFAULT_BAR_SRC = "flashing-bar.png?v=20260521barwidthfix";
-      const MAX_DIRECT_PNG_BYTES = 1500000;
+      const NORMALIZED_BAR_WIDTH = 909;
+      const NORMALIZED_BAR_HEIGHT = 30;
+      const MAX_ANALYZE_DIM = 1600;
 
       const preview = document.getElementById("preview");
       const colorPicker = document.getElementById("colorPicker");
@@ -378,9 +421,12 @@
       const barUpload = document.getElementById("barUpload");
       const barPreview = document.getElementById("barPreview");
       const resetBarBtn = document.getElementById("resetBarBtn");
+      const autoTrimToggle = document.getElementById("autoTrimToggle");
       const barStatus = document.getElementById("barStatus");
       const saveBtn = document.getElementById("saveBtn");
       const presetButtons = document.querySelectorAll("[data-preset-color]");
+
+      let lastUploadedFile = null;
 
       function normalizeHex(color) {
         if (!color) return null;
@@ -418,47 +464,155 @@
         }
       }
 
-      function encodeImageAsPng(img, maxWidth) {
-        const scale = maxWidth ? Math.min(1, maxWidth / img.naturalWidth) : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/png");
+      function loadFileToCanvas(file) {
+        return new Promise((resolve, reject) => {
+          const drawSource = (source, width, height, cleanup) => {
+            const scale = Math.min(1, MAX_ANALYZE_DIM / Math.max(width, height, 1));
+            const w = Math.max(1, Math.round(width * scale));
+            const h = Math.max(1, Math.round(height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(source, 0, 0, w, h);
+            if (cleanup) cleanup();
+            resolve(canvas);
+          };
+
+          const fallbackLoad = () => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+              drawSource(img, img.naturalWidth, img.naturalHeight, () => {
+                URL.revokeObjectURL(url);
+              });
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject(new Error("decode-failed"));
+            };
+            img.src = url;
+          };
+
+          if (typeof createImageBitmap === "function") {
+            createImageBitmap(file)
+              .then((bitmap) => {
+                drawSource(bitmap, bitmap.width, bitmap.height, () => {
+                  if (typeof bitmap.close === "function") bitmap.close();
+                });
+              })
+              .catch(() => {
+                fallbackLoad();
+              });
+          } else {
+            fallbackLoad();
+          }
+        });
       }
 
-      function persistBarDataUrl(dataUrl) {
-        localStorage.setItem(CUSTOM_BAR_STORAGE_KEY, dataUrl);
-        barPreview.src = dataUrl;
-        setBarStatus("Custom color bar saved.");
+      function isBackgroundPixel(data, idx) {
+        const a = data[idx + 3];
+        if (a < 24) return true;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        return min >= 238 && max - min <= 14;
       }
 
-      function saveImageWithPngFallback(img, directPngDataUrl) {
-        if (directPngDataUrl) {
-          try {
-            persistBarDataUrl(directPngDataUrl);
-            return;
-          } catch (err) {
-            // Fall through to lossless PNG proportional resize if quota is exceeded
-          }
-        }
+      function computeTrimBounds(canvas) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const data = ctx.getImageData(0, 0, w, h).data;
 
-        const targetWidths = [null, 1200, 909, 600];
-        for (const maxWidth of targetWidths) {
-          try {
-            const pngDataUrl = encodeImageAsPng(img, maxWidth);
-            persistBarDataUrl(pngDataUrl);
-            return;
-          } catch (err) {
-            // Try next smaller proportional width if localStorage quota is exceeded
+        const isRowBackground = (y) => {
+          let bgCount = 0;
+          const rowOffset = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            if (isBackgroundPixel(data, rowOffset + x * 4)) bgCount++;
           }
-        }
+          return bgCount / w >= 0.96;
+        };
 
-        setBarStatus(
-          "Image is too large for browser storage. Crop tightly to the color bar and try again.",
-          true
+        let top = 0;
+        while (top < h - 1 && isRowBackground(top)) top++;
+
+        let bottom = h - 1;
+        while (bottom > top && isRowBackground(bottom)) bottom--;
+
+        const bandHeight = bottom - top + 1;
+        const isColBackground = (x) => {
+          let bgCount = 0;
+          for (let y = top; y <= bottom; y++) {
+            if (isBackgroundPixel(data, (y * w + x) * 4)) bgCount++;
+          }
+          return bgCount / bandHeight >= 0.96;
+        };
+
+        let left = 0;
+        while (left < w - 1 && isColBackground(left)) left++;
+
+        let right = w - 1;
+        while (right > left && isColBackground(right)) right--;
+
+        const cropW = right - left + 1;
+        const cropH = bottom - top + 1;
+        if (cropW < 4 || cropH < 2) {
+          return { x: 0, y: 0, width: w, height: h };
+        }
+        return { x: left, y: top, width: cropW, height: cropH };
+      }
+
+      function renderNormalizedBarPng(sourceCanvas, shouldTrim) {
+        const bounds = shouldTrim
+          ? computeTrimBounds(sourceCanvas)
+          : { x: 0, y: 0, width: sourceCanvas.width, height: sourceCanvas.height };
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = NORMALIZED_BAR_WIDTH;
+        outCanvas.height = NORMALIZED_BAR_HEIGHT;
+        const ctx = outCanvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(
+          sourceCanvas,
+          bounds.x,
+          bounds.y,
+          bounds.width,
+          bounds.height,
+          0,
+          0,
+          NORMALIZED_BAR_WIDTH,
+          NORMALIZED_BAR_HEIGHT
         );
+        return outCanvas.toDataURL("image/png");
+      }
+
+      async function processUploadedBar(file) {
+        if (!file) return;
+        setBarStatus("Processing image...");
+
+        try {
+          const sourceCanvas = await loadFileToCanvas(file);
+          const pngDataUrl = renderNormalizedBarPng(sourceCanvas, autoTrimToggle.checked);
+          localStorage.setItem(CUSTOM_BAR_STORAGE_KEY, pngDataUrl);
+          barPreview.src = pngDataUrl;
+          setBarStatus("Custom color bar saved.");
+        } catch (err) {
+          const name = (file.name || "").toLowerCase();
+          if (err && err.message === "decode-failed" && (name.endsWith(".heic") || name.endsWith(".heif"))) {
+            setBarStatus(
+              "This browser cannot decode raw HEIC files. Upload from iPhone Safari/Photos or convert to JPG/PNG.",
+              true
+            );
+          } else if (err && err.name === "QuotaExceededError") {
+            setBarStatus("Browser storage is full. Clear site data and try again.", true);
+          } else {
+            setBarStatus("Could not load that image. Please choose a photo, JPG, PNG, or HEIC.", true);
+          }
+        }
       }
 
       const savedRaw = localStorage.getItem("qrFrameColor");
@@ -504,41 +658,18 @@
       barUpload.addEventListener("change", (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
+        lastUploadedFile = file;
+        processUploadedBar(file);
+      });
 
-        setBarStatus("Processing image...");
-
-        const reader = new FileReader();
-        reader.onerror = () => {
-          setBarStatus("Could not read the selected image.", true);
-        };
-        reader.onload = (loadEvent) => {
-          const rawDataUrl = loadEvent.target.result;
-          const isPng =
-            file.type === "image/png" ||
-            (typeof rawDataUrl === "string" && rawDataUrl.startsWith("data:image/png"));
-
-          if (isPng && file.size <= MAX_DIRECT_PNG_BYTES) {
-            try {
-              persistBarDataUrl(rawDataUrl);
-              return;
-            } catch (err) {
-              // Fall through to Image decode + proportional PNG fallback
-            }
-          }
-
-          const img = new Image();
-          img.onerror = () => {
-            setBarStatus("Unsupported image format. Please choose a PNG or photo.", true);
-          };
-          img.onload = () => {
-            saveImageWithPngFallback(img, isPng ? rawDataUrl : null);
-          };
-          img.src = rawDataUrl;
-        };
-        reader.readAsDataURL(file);
+      autoTrimToggle.addEventListener("change", () => {
+        if (lastUploadedFile) {
+          processUploadedBar(lastUploadedFile);
+        }
       });
 
       resetBarBtn.addEventListener("click", () => {
+        lastUploadedFile = null;
         localStorage.removeItem(CUSTOM_BAR_STORAGE_KEY);
         delete barPreview.dataset.fallback;
         barPreview.src = DEFAULT_BAR_SRC;
