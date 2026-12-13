@@ -1,9 +1,13 @@
 const DEFAULT_QR_FRAME_COLOR = "#0066ff";
 const DEFAULT_ZONE = "4";
+const DEFAULT_RIDE_TYPE = "INTERSTATE";
+const VALID_RIDE_TYPES = new Set(["INTERSTATE", "INTRASTATE"]);
 const CUSTOM_BAR_STORAGE_KEY = "customColorBar";
 const legacyDefaultColors = new Set(["#ff5c5c", "#ff0000", "#3385fe"]);
 
 const qrFrameEl = document.querySelector(".qr-frame");
+const rideTypeEl =
+  document.getElementById("rideType") || document.querySelector(".ticket-card h2");
 const zoneNumberEl = document.getElementById("zoneNumber");
 const pulseBarEl = document.getElementById("pulseBar");
 const pulseBarImgEl =
@@ -37,12 +41,15 @@ function applySavedColorBar() {
 function applySavedSettings() {
   let savedColor = null;
   let savedZone = null;
+  let savedRideType = null;
   try {
     savedColor = localStorage.getItem("qrFrameColor");
     savedZone = localStorage.getItem("zoneNumber");
+    savedRideType = localStorage.getItem("rideType");
   } catch (err) {
     savedColor = null;
     savedZone = null;
+    savedRideType = null;
   }
 
   if (qrFrameEl) {
@@ -51,6 +58,13 @@ function applySavedSettings() {
     } else {
       qrFrameEl.style.backgroundColor = DEFAULT_QR_FRAME_COLOR;
     }
+  }
+
+  if (rideTypeEl) {
+    const normalizedRideType = savedRideType ? savedRideType.trim().toUpperCase() : "";
+    rideTypeEl.textContent = VALID_RIDE_TYPES.has(normalizedRideType)
+      ? normalizedRideType
+      : DEFAULT_RIDE_TYPE;
   }
 
   if (zoneNumberEl) {
@@ -72,7 +86,8 @@ window.addEventListener("storage", (event) => {
     event.key === null ||
     event.key === CUSTOM_BAR_STORAGE_KEY ||
     event.key === "qrFrameColor" ||
-    event.key === "zoneNumber"
+    event.key === "zoneNumber" ||
+    event.key === "rideType"
   ) {
     applySavedSettings();
   }

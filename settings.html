@@ -153,6 +153,45 @@
         text-align: center;
         font-family: monospace;
       }
+      .ride-type-wrap {
+        width: 100%;
+        max-width: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ride-type-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #12171d;
+        text-align: center;
+      }
+      .ride-type-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .ride-type-btn {
+        appearance: none;
+        border: 2px solid #d0d3d8;
+        background: #fff;
+        border-radius: 10px;
+        padding: 11px 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #1c232b;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .ride-type-btn.is-active {
+        background: #1c87d9;
+        border-color: #1c87d9;
+        color: #fff;
+      }
+      .ride-type-btn:active {
+        opacity: 0.85;
+      }
       .zones-wrap {
         width: 100%;
         max-width: 280px;
@@ -358,6 +397,28 @@
         </div>
       </div>
 
+      <div class="ride-type-wrap">
+        <span class="ride-type-label" id="rideTypeLabel">Ticket Type</span>
+        <div class="ride-type-toggle" role="group" aria-labelledby="rideTypeLabel">
+          <button
+            class="ride-type-btn is-active"
+            type="button"
+            data-ride-type="INTERSTATE"
+            aria-pressed="true"
+          >
+            INTERSTATE
+          </button>
+          <button
+            class="ride-type-btn"
+            type="button"
+            data-ride-type="INTRASTATE"
+            aria-pressed="false"
+          >
+            INTRASTATE
+          </button>
+        </div>
+      </div>
+
       <div class="zones-wrap">
         <label class="zones-label" for="zoneInput">Zones</label>
         <input
@@ -408,6 +469,8 @@
     <script>
       const DEFAULT_COLOR = "#0066ff";
       const DEFAULT_ZONE = "4";
+      const DEFAULT_RIDE_TYPE = "INTERSTATE";
+      const VALID_RIDE_TYPES = new Set(["INTERSTATE", "INTRASTATE"]);
       const CUSTOM_BAR_STORAGE_KEY = "customColorBar";
       const DEFAULT_BAR_SRC = "flashing-bar.png?v=20260521barwidthfix";
       const NORMALIZED_BAR_WIDTH = 909;
@@ -425,6 +488,8 @@
       const barStatus = document.getElementById("barStatus");
       const saveBtn = document.getElementById("saveBtn");
       const presetButtons = document.querySelectorAll("[data-preset-color]");
+      const rideTypeButtons = document.querySelectorAll("[data-ride-type]");
+      let selectedRideType = DEFAULT_RIDE_TYPE;
 
       let lastUploadedFile = null;
 
@@ -445,6 +510,24 @@
           return null;
         }
         return String(parseInt(trimmed, 10));
+      }
+
+      function normalizeRideType(value) {
+        if (!value) return DEFAULT_RIDE_TYPE;
+        const upper = String(value).trim().toUpperCase();
+        return VALID_RIDE_TYPES.has(upper) ? upper : DEFAULT_RIDE_TYPE;
+      }
+
+      function setRideType(type, persist = false) {
+        selectedRideType = normalizeRideType(type);
+        rideTypeButtons.forEach((btn) => {
+          const isActive = btn.dataset.rideType === selectedRideType;
+          btn.classList.toggle("is-active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+        if (persist) {
+          localStorage.setItem("rideType", selectedRideType);
+        }
       }
 
       function setBarStatus(message, isError = false) {
@@ -622,7 +705,9 @@
           ? savedRaw
           : DEFAULT_COLOR;
       const savedZone = normalizeZone(localStorage.getItem("zoneNumber")) || DEFAULT_ZONE;
+      const savedRideType = normalizeRideType(localStorage.getItem("rideType"));
       setColor(saved);
+      setRideType(savedRideType);
       zoneInput.value = savedZone;
       syncBarPreview();
 
@@ -655,6 +740,12 @@
         });
       });
 
+      rideTypeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setRideType(button.dataset.rideType, true);
+        });
+      });
+
       barUpload.addEventListener("change", (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -677,13 +768,17 @@
         setBarStatus("Restored default color bar.");
       });
 
-      window.addEventListener("pageshow", syncBarPreview);
+      window.addEventListener("pageshow", () => {
+        syncBarPreview();
+        setRideType(localStorage.getItem("rideType"));
+      });
 
       saveBtn.addEventListener("click", () => {
         const normalizedColor = normalizeHex(colorPicker.value) || DEFAULT_COLOR;
         const normalizedZone = normalizeZone(zoneInput.value) || DEFAULT_ZONE;
         localStorage.setItem("qrFrameColor", normalizedColor);
         localStorage.setItem("zoneNumber", normalizedZone);
+        localStorage.setItem("rideType", selectedRideType);
         window.location.href = "index.html";
       });
     </script>
