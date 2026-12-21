@@ -158,6 +158,10 @@ h2 {
   letter-spacing: 0.01em;
 }
 
+h2.is-intrastate {
+  color: #000000;
+}
+
 .zone-number {
   margin: 10px 0 0;
   text-align: center;

@@ -62,9 +62,13 @@ function applySavedSettings() {
 
   if (rideTypeEl) {
     const normalizedRideType = savedRideType ? savedRideType.trim().toUpperCase() : "";
-    rideTypeEl.textContent = VALID_RIDE_TYPES.has(normalizedRideType)
+    const activeRideType = VALID_RIDE_TYPES.has(normalizedRideType)
       ? normalizedRideType
       : DEFAULT_RIDE_TYPE;
+    const isIntrastate = activeRideType === "INTRASTATE";
+    rideTypeEl.textContent = activeRideType;
+    rideTypeEl.classList.toggle("is-intrastate", isIntrastate);
+    rideTypeEl.style.color = isIntrastate ? "#000000" : "";
   }
 
   if (zoneNumberEl) {
