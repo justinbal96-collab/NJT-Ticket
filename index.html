@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20260325b" />
     <link rel="icon" type="image/png" href="app-icon.png?v=20260325b" />
-    <link rel="stylesheet" href="styles.css?v=20261221intrastate" />
+    <link rel="stylesheet" href="styles.css?v=20261221fix2" />
   </head>
   <body>
     <div class="phone-shell">
@@ -42,6 +42,19 @@
           </div>
 
           <h2 id="rideType">INTERSTATE</h2>
+          <script>
+            (function () {
+              try {
+                var el = document.getElementById("rideType");
+                var rt = (localStorage.getItem("rideType") || "INTERSTATE").trim().toUpperCase();
+                var isIntra = rt === "INTRASTATE";
+                el.textContent = isIntra ? "INTRASTATE" : "INTERSTATE";
+                el.dataset.rideType = el.textContent;
+                el.classList.toggle("is-intrastate", isIntra);
+                el.style.setProperty("color", isIntra ? "#000000" : "#ff3d46", "important");
+              } catch (e) {}
+            })();
+          </script>
           <p class="zone-number" id="zoneNumber">4</p>
           <p class="zone-label">ZONE RIDE</p>
           <p class="adult-count">1 Adult</p>
@@ -72,6 +85,6 @@
       </main>
     </div>
 
-    <script src="app.js?v=20261221intrastate"></script>
+    <script src="app.js?v=20261221fix2"></script>
   </body>
 </html>

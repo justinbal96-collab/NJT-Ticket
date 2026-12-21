@@ -158,8 +158,10 @@ h2 {
   letter-spacing: 0.01em;
 }
 
-h2.is-intrastate {
-  color: #000000;
+h2.is-intrastate,
+#rideType.is-intrastate,
+#rideType[data-ride-type="INTRASTATE"] {
+  color: #000000 !important;
 }
 
 .zone-number {

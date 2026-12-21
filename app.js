@@ -67,8 +67,13 @@ function applySavedSettings() {
       : DEFAULT_RIDE_TYPE;
     const isIntrastate = activeRideType === "INTRASTATE";
     rideTypeEl.textContent = activeRideType;
+    rideTypeEl.dataset.rideType = activeRideType;
     rideTypeEl.classList.toggle("is-intrastate", isIntrastate);
-    rideTypeEl.style.color = isIntrastate ? "#000000" : "";
+    rideTypeEl.style.setProperty(
+      "color",
+      isIntrastate ? "#000000" : "#ff3d46",
+      "important"
+    );
   }
 
   if (zoneNumberEl) {
@@ -84,7 +89,14 @@ function applySavedSettings() {
 
 applySavedSettings();
 
+document.addEventListener("DOMContentLoaded", applySavedSettings);
 window.addEventListener("pageshow", applySavedSettings);
+window.addEventListener("focus", applySavedSettings);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    applySavedSettings();
+  }
+});
 window.addEventListener("storage", (event) => {
   if (
     event.key === null ||

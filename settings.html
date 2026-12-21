@@ -338,7 +338,7 @@
   </head>
   <body>
     <div class="header">
-      <a href="index.html" aria-label="Back">‹</a>
+      <a href="index.html" id="backLink" aria-label="Back">‹</a>
       <h1>Ticket Settings</h1>
       <span></span>
     </div>
@@ -773,13 +773,25 @@
         setRideType(localStorage.getItem("rideType"));
       });
 
+      const backLink = document.getElementById("backLink");
+      function navigateToTicket() {
+        window.location.href = `index.html?_=${Date.now()}`;
+      }
+
+      if (backLink) {
+        backLink.addEventListener("click", (event) => {
+          event.preventDefault();
+          navigateToTicket();
+        });
+      }
+
       saveBtn.addEventListener("click", () => {
         const normalizedColor = normalizeHex(colorPicker.value) || DEFAULT_COLOR;
         const normalizedZone = normalizeZone(zoneInput.value) || DEFAULT_ZONE;
         localStorage.setItem("qrFrameColor", normalizedColor);
         localStorage.setItem("zoneNumber", normalizedZone);
         localStorage.setItem("rideType", selectedRideType);
-        window.location.href = "index.html";
+        navigateToTicket();
       });
     </script>
   </body>
