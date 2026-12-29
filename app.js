@@ -3,7 +3,6 @@ const DEFAULT_ZONE = "4";
 const DEFAULT_RIDE_TYPE = "INTERSTATE";
 const VALID_RIDE_TYPES = new Set(["INTERSTATE", "INTRASTATE"]);
 const CUSTOM_BAR_STORAGE_KEY = "customColorBar";
-const legacyDefaultColors = new Set(["#ff5c5c", "#ff0000", "#3385fe"]);
 
 const qrFrameEl = document.querySelector(".qr-frame");
 const rideTypeEl =
@@ -53,8 +52,9 @@ function applySavedSettings() {
   }
 
   if (qrFrameEl) {
-    if (savedColor && !legacyDefaultColors.has(savedColor.trim().toLowerCase())) {
-      qrFrameEl.style.backgroundColor = savedColor;
+    const trimmedColor = savedColor ? savedColor.trim() : "";
+    if (/^#[0-9a-fA-F]{6}$/.test(trimmedColor)) {
+      qrFrameEl.style.backgroundColor = trimmedColor;
     } else {
       qrFrameEl.style.backgroundColor = DEFAULT_QR_FRAME_COLOR;
     }

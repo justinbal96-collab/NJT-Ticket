@@ -699,11 +699,7 @@
       }
 
       const savedRaw = localStorage.getItem("qrFrameColor");
-      const legacyDefaultColors = new Set(["#ff5c5c", "#ff0000", "#3385fe"]);
-      const saved =
-        savedRaw && !legacyDefaultColors.has(savedRaw.trim().toLowerCase())
-          ? savedRaw
-          : DEFAULT_COLOR;
+      const saved = normalizeHex(savedRaw) || DEFAULT_COLOR;
       const savedZone = normalizeZone(localStorage.getItem("zoneNumber")) || DEFAULT_ZONE;
       const savedRideType = normalizeRideType(localStorage.getItem("rideType"));
       setColor(saved);
@@ -769,6 +765,8 @@
       });
 
       window.addEventListener("pageshow", () => {
+        setColor(normalizeHex(localStorage.getItem("qrFrameColor")) || DEFAULT_COLOR);
+        zoneInput.value = normalizeZone(localStorage.getItem("zoneNumber")) || DEFAULT_ZONE;
         syncBarPreview();
         setRideType(localStorage.getItem("rideType"));
       });
