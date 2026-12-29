@@ -110,6 +110,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: clamp(15px, 3.7vw, 16px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .qr-frame img {
@@ -126,6 +128,8 @@ body {
   gap: 0;
   margin-top: 6px;
   flex-direction: column;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tap-text {
@@ -322,4 +326,157 @@ h2.is-intrastate,
     margin-top: 7px;
     font-size: 12px;
   }
+}
+
+.enlarged-title,
+.back-to-ticket-btn {
+  display: none;
+}
+
+body.is-enlarged {
+  background: #ffffff;
+}
+
+.phone-shell.is-enlarged {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.phone-shell.is-enlarged .top-hero {
+  background: var(--hero-blue-top);
+  height: max(54px, calc(env(safe-area-inset-top) + 10px));
+  padding: 0;
+  border-radius: 0;
+  flex: 0 0 auto;
+}
+
+.phone-shell.is-enlarged .nav-row {
+  display: none;
+}
+
+.phone-shell.is-enlarged .ticket-wrap {
+  margin-top: 0;
+  padding-bottom: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-shell.is-enlarged .ticket-card {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+  padding: clamp(28px, 6.2svh, 58px) 16px calc(12px + env(safe-area-inset-bottom));
+}
+
+.phone-shell.is-enlarged .enlarged-title {
+  display: block;
+  margin: 0 0 12px;
+  text-align: center;
+  color: #000000;
+  font-size: 17px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.phone-shell.is-enlarged .qr-frame {
+  width: clamp(280px, 79.1vw, 340px);
+  height: clamp(280px, 79.1vw, 340px);
+  padding: clamp(13px, 3.48vw, 15px);
+  border-radius: 14px;
+  cursor: default;
+}
+
+.phone-shell.is-enlarged .tap-row {
+  margin-top: 9px;
+  cursor: default;
+}
+
+.phone-shell.is-enlarged .tap-text {
+  display: none;
+}
+
+.phone-shell.is-enlarged .divider {
+  width: 75.5%;
+}
+
+.phone-shell.is-enlarged h2 {
+  margin-top: 19px;
+  font-size: clamp(26px, 6.9vw, 30px);
+}
+
+.phone-shell.is-enlarged .zone-number {
+  margin-top: 14px;
+  font-size: 29px;
+}
+
+.phone-shell.is-enlarged .zone-label {
+  margin-top: 10px;
+  font-size: 19px;
+}
+
+.phone-shell.is-enlarged .adult-count {
+  margin-top: 5px;
+  font-size: 16px;
+}
+
+.phone-shell.is-enlarged .pulse-bar {
+  width: 87%;
+  height: 10px;
+  margin: 0 auto 20px;
+}
+
+.phone-shell.is-enlarged .progress-track {
+  width: 70.2%;
+  height: 7.5px;
+}
+
+.phone-shell.is-enlarged .expires {
+  margin-top: 14px;
+  font-size: 18px;
+}
+
+.phone-shell.is-enlarged .validator-link {
+  display: none;
+}
+
+.phone-shell.is-enlarged .back-to-ticket-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 54.5%;
+  min-width: 210px;
+  max-width: 245px;
+  height: 40px;
+  margin: 13px auto 0;
+  padding: 0 16px;
+  background: #01416d;
+  color: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-shell.is-enlarged .back-to-ticket-btn:active {
+  opacity: 0.85;
+}
+
+.phone-shell.is-enlarged .back-to-ticket-chevron {
+  width: 8px;
+  height: 14px;
+  flex: 0 0 auto;
 }

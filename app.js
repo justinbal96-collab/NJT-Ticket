@@ -170,3 +170,52 @@ updateTicketTimer();
 
 const timerInterval = setInterval(updateTicketTimer, 250);
 const pulseInterval = setInterval(togglePulseBar, 800);
+
+const phoneShellEl = document.querySelector(".phone-shell");
+const tapEnlargeEl = document.getElementById("tapEnlarge") || document.querySelector(".tap-row");
+const backToTicketBtn = document.getElementById("backToTicketBtn");
+
+function setEnlargedMode(enlarged) {
+  if (!phoneShellEl) {
+    return;
+  }
+  const active = Boolean(enlarged);
+  phoneShellEl.classList.toggle("is-enlarged", active);
+  document.body.classList.toggle("is-enlarged", active);
+  if (qrFrameEl) {
+    qrFrameEl.setAttribute("aria-expanded", String(active));
+  }
+}
+
+function openEnlargedMode() {
+  if (!phoneShellEl || phoneShellEl.classList.contains("is-enlarged")) {
+    return;
+  }
+  setEnlargedMode(true);
+}
+
+if (qrFrameEl) {
+  qrFrameEl.addEventListener("click", openEnlargedMode);
+  qrFrameEl.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openEnlargedMode();
+    }
+  });
+}
+
+if (tapEnlargeEl) {
+  tapEnlargeEl.addEventListener("click", openEnlargedMode);
+}
+
+if (backToTicketBtn) {
+  backToTicketBtn.addEventListener("click", () => {
+    setEnlargedMode(false);
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && phoneShellEl && phoneShellEl.classList.contains("is-enlarged")) {
+    setEnlargedMode(false);
+  }
+});

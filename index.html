@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20260325b" />
     <link rel="icon" type="image/png" href="app-icon.png?v=20260325b" />
-    <link rel="stylesheet" href="styles.css?v=20261221fix2" />
+    <link rel="stylesheet" href="styles.css?v=20261229enlarge" />
   </head>
   <body>
     <div class="phone-shell">
@@ -27,7 +27,8 @@
 
       <main class="ticket-wrap">
         <section class="ticket-card" aria-label="Ticket Card">
-          <div class="qr-frame">
+          <p class="enlarged-title" aria-hidden="true">One Way Ticket</p>
+          <div class="qr-frame" id="qrFrame" role="button" tabindex="0" aria-label="Enlarge QR code">
             <img
               src="qr-code.jpg?v=20260325a"
               alt="Ticket QR code"
@@ -35,7 +36,7 @@
             />
           </div>
 
-          <div class="tap-row">
+          <div class="tap-row" id="tapEnlarge">
             <span class="divider" aria-hidden="true"></span>
             <span class="tap-text">Tap to enlarge</span>
             <span class="divider" aria-hidden="true"></span>
@@ -80,11 +81,18 @@
             <a class="validator-link" href="settings.html">
               View Onboard Validator Instructions
             </a>
+
+            <button class="back-to-ticket-btn" id="backToTicketBtn" type="button">
+              <svg class="back-to-ticket-chevron" viewBox="0 0 9 16" fill="none" aria-hidden="true">
+                <path d="M8 1.5L1.5 8L8 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Back to ticket</span>
+            </button>
           </div>
         </section>
       </main>
     </div>
 
-    <script src="app.js?v=20261229redfix"></script>
+    <script src="app.js?v=20261229enlarge"></script>
   </body>
 </html>
